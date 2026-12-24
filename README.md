@@ -19,6 +19,7 @@ Eine kostenlose Web-App im Stil von iOS, mit der man Essen einträgt und sein Ta
 - **Barcode:** Die Kamera liest den Code auf dem Gerät, die Werte kommen von Open Food Facts. Unbekanntes tippt man einmal ab.
 - **Foto:** Eine kostenlose KI (Cloudflare Workers AI) schlägt vor, was auf dem Teller liegt. Eingetragen wird erst nach dem Prüfen.
 - **Schnell eintragen:** eingebaute Grundnahrungsmittel, Produktsuche, Favoriten, zuletzt Gegessenes, eigene Lebensmittel, ganze Mahlzeiten als Gericht.
+- **Begrüßung:** Einstein miaut und zeigt den Napf von heute. Hält man den Knopf, klatscht er mit der Pfote ab. In den Einstellungen abschaltbar.
 - **Verlauf:** Kalorien der Woche und Gewichtskurve.
 - **Ohne Internet:** Einträge werden gemerkt und später nachgereicht.
 
@@ -34,6 +35,7 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt. GitHub Pages liefert die Dat
 | `js/basics.js` | eingebaute Lebensmittel mit Richtwerten |
 | `js/diary.js`, `history.js`, `settings.js` | Ansichten |
 | `js/add.js`, `goal.js`, `scanner.js`, `snap.js` | Fenster zum Eintragen, Ziel, Barcode, Foto |
+| `js/greeting.js`, `clap.js`, `sound.js` | Begrüßung, Pfote, Töne |
 | `js/backend.js`, `gate.js` | Supabase und Anmeldung |
 
 ## Ausprobieren und prüfen

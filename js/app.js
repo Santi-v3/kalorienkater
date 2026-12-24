@@ -1,15 +1,18 @@
 /* Start, Ansichten wechseln, Aktionen verteilen. */
 import { init } from './backend.js';
-import { $, $$, addDays, store, today, uid } from './util.js';
+import { $, $$, addDays, store, today, uid, whole } from './util.js';
 import { COLLECTIONS } from './store.js';
 import { changed, dayTarget, eatenOn, errorText, onChange, state } from './state.js';
 import { diaryView } from './diary.js';
 import { historyView, setHistory } from './history.js';
-import { openData, openInstall, setTheme, settingsView, soundOn } from './settings.js';
+import { openData, openInstall, setTheme, settingsView } from './settings.js';
 import * as add from './add.js';
 import * as goal from './goal.js';
 import * as snap from './snap.js';
-import { quip, stage } from './einstein.js';
+import { bowl } from './bowl.js';
+import { helloLine, quip, seedOf, stage } from './einstein.js';
+import { greet, rememberName } from './greeting.js';
+import { meow, soundOn } from './sound.js';
 import { reset, slideOut, swipe } from './swipe.js';
 import { confirmBox, promptBox, refreshSheet, sheetOpen, toast } from './ui.js';
 
@@ -45,12 +48,11 @@ const diary = $('#v-tagebuch');
 swipe(diary, { ready: () => state.date <= today(), right: async () => { await slideOut(diary, 'right'); goDay(addDays(state.date, -1)); draw(); reset(diary); } });
 
 /* ---------- Einstein ---------- */
-const meow = new Audio('media/miau.mp3'); meow.preload = 'none';
 function speak(loud) {
   const cat = $('.cat', diary);
   if (!cat) return;
   cat.classList.add('talking'); setTimeout(() => cat.classList.remove('talking'), 700);
-  if (loud && soundOn()) { meow.currentTime = 0; meow.play().catch(() => {}); }
+  if (loud && soundOn()) meow();
 }
 let taps = 0;
 function pet() { taps += 1; const el = $('#speech', diary); if (el) el.textContent = quip(uid(), taps + new Date().getMinutes()); speak(true); }
@@ -73,7 +75,7 @@ function party() {
   el.className = 'party'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<img src="media/einstein-auf.webp" alt="">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${((i * 13) % 20) / 25}s;--turn:${(i * 71) % 360}deg"></i>`).join('')}<b>Napf voll!</b>`;
   (document.querySelector('dialog.sheet[open]') || document.body).append(el);
-  if (soundOn()) meow.play().catch(() => {});
+  if (soundOn()) meow();
   setTimeout(() => el.remove(), 2800);
 }
 
@@ -83,13 +85,14 @@ async function logout() {
   const data = state.backend.store;
   if (data.pendingCount) await data.load();
   if (data.pendingCount && !(await confirmBox('Noch nicht alles gesichert', 'Einige Änderungen warten auf Internet. Beim Abmelden gehen sie verloren.', 'Trotzdem abmelden', true))) return;
+  rememberName('');
   state.backend.signOut();
 }
 async function deleteAccount() {
   const word = await promptBox('Konto löschen?', '', 'Löschen', 'LÖSCHEN', 'Dein Konto und alle Einträge werden sofort und für immer gelöscht. Tippe LÖSCHEN ein, um das zu bestätigen.');
   if (word === null) return;
   if (word.toUpperCase() !== 'LÖSCHEN') { toast('Nichts gelöscht.'); return; }
-  try { await state.backend.deleteAccount(); } catch (e) { toast(errorText(e)); }
+  try { await state.backend.deleteAccount(); rememberName(''); } catch (e) { toast(errorText(e)); }
 }
 
 /* ---------- Aktionen (data-act="…") ---------- */
@@ -125,6 +128,7 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.id === 'dayPick') goDay(e.target.value);
   if (e.target.id === 'sound') store.set('kk-ton', e.target.checked ? 'an' : 'aus');
+  if (e.target.id === 'hallo') store.set('kk-hallo', e.target.checked ? 'an' : 'aus');
 });
 
 /* ---------- Start ---------- */
@@ -135,11 +139,20 @@ document.addEventListener('visibilitychange', () => { // blieb die App über Nac
   if (state.date === shownOn && !sheetOpen()) goDay(today());
   shownOn = today(); changed();
 });
+/** Was Einstein beim Öffnen erzählt: der Napf von heute. Über dem Ziel steht nur, was gegessen wurde. */
+greet(() => {
+  if (state.loaded.size < COLLECTIONS.length) return null;
+  const date = today(); const goal = dayTarget(date); const { kcal } = eatenOn(date); const left = goal ? goal.kcal - kcal : 0;
+  const text = !goal ? '<p class="hello-since">Richte gleich dein Ziel ein, dann füllen wir den Napf.</p>'
+    : `<p class="hero-amount">${whole(left > 0 ? left : kcal)}</p><p class="hero-label">${left > 0 ? 'kcal passen heute noch in den Napf' : 'kcal heute gegessen'}</p>${left > 0 && kcal ? `<p class="hero-sub">${whole(kcal)} sind schon drin</p>` : ''}`;
+  return { html: `<div class="hello-bowl">${bowl(goal ? kcal / goal.kcal : 0, 'hallo')}</div>${text}`, line: helloLine({ eaten: kcal, goal: goal?.kcal || 0, hour: new Date().getHours(), seed: seedOf(date) + new Date().getHours() }), sure: state.backend.store.isFresh() };
+});
 async function start() {
   state.backend = await init({
     onStatus: (text) => { const n = $('#note'); n.hidden = !text; n.textContent = text || ''; },
     onError: (e) => toast(errorText(e)),
   });
+  rememberName(state.backend.name);
   for (const col of COLLECTIONS) {
     state.backend.store.collection(col).onSnapshot((snap) => {
       const docs = snap.docs.map((d) => ({ ...d.data(), id: d.id }));

@@ -76,6 +76,24 @@
   </nav>
 
   <input type="file" accept="image/*" id="photoInput" hidden>
+  <div class="hello" id="hello" hidden>
+    <div class="hello-cat"><img src="media/einstein-zu.webp" alt="Einstein, der Kater"><img src="media/einstein-auf.webp" alt=""></div>
+    <p class="hello-ask">Tippe mich an</p>
+    <h2 class="hello-text">Willkommen<b></b></h2>
+    <div class="hello-card"><div class="hello-news"></div><button class="hello-go" aria-label="Gedrückt halten, um die App zu öffnen"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="46" pathLength="1"/></svg><span>Halten</span></button></div>
+  </div>
+  <script>
+    // Begrüßung (js/greeting.js) sofort zeigen: bei jedem Öffnen, aber nicht beim Neuladen oder bei Links aus E-Mails.
+    // Neu geladen wird, während man die Seite sieht. Nur das zählt: Ein Merker „schon begrüßt“ kann auf dem iPhone das Schließen der App überleben.
+    addEventListener('pagehide', () => { try { if (document.visibilityState === 'visible') sessionStorage.setItem('kk-weiter', Date.now()); } catch { /* egal */ } });
+    try {
+      const off = localStorage.getItem('kk-hallo') === 'aus';
+      const reloaded = Math.abs(Date.now() - Number(sessionStorage.getItem('kk-weiter') || 0)) < 10000;
+      if (!off && !reloaded && !/access_token|type=|error=/.test(location.hash)) document.getElementById('hello').hidden = false;
+      // Startet die App nicht, darf die Begrüßung den Rettungsschirm nicht verdecken
+      setTimeout(() => { if (!window.kkAlive) document.getElementById('hello').hidden = true; }, 9000);
+    } catch { /* kein Speicher: keine Begrüßung */ }
+  </script>
   <div class="rescue" id="rescue" hidden><h2>Die App konnte nicht starten</h2><p>Deine Daten sind sicher. Meist hilft es, neu zu laden.</p><button class="btn primary" onclick="kkRescue()">Neu laden</button></div>
   <div class="gate" id="gate" hidden></div>
   <dialog class="sheet" id="sheet" aria-modal="true"></dialog>

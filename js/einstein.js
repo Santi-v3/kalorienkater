@@ -46,3 +46,19 @@ export function dayLine({ eaten, goal, hour, seed, now }) {
   return pick(EMPTY[hour < 11 ? 'fruh' : hour < 17 ? 'mittag' : 'abend'], seed);
 }
 export const CODE_LINES = ['Ich schnüffle mal am Barcode …', 'Moment, ich lese die Streifen. Bin selbst getigert im Herzen.'];
+
+/* ---------- Begrüßung ---------- */
+/** Kleine Zeile und große Zeile der Sprechblase. @param {{ eaten: number, goal: number, hour: number, seed: number }} o  goal 0: noch kein Ziel */
+export function helloLine({ eaten, goal, hour, seed }) {
+  if (!goal) return ['Erst dein Ziel,', 'dann mein Napf!'];
+  const at = stage(eaten, goal);
+  if (at === 'geschafft') return pick([['Napf voll!', 'Pfote drauf!'], ['Ziel erreicht.', 'Ich schnurre!']], seed);
+  if (at === 'darueber') return pick([['Schön, dass', 'du da bist!'], ['Komm her,', 'ich schnurre!']], seed);
+  if (at === 'unterwegs') return pick([['Da passt noch', 'was Leckeres rein!'], ['Was gibt es', 'als Nächstes?'], ['Du isst,', 'ich koste vor!']], seed);
+  if (hour < 5) return ['Nachtschicht?', 'Ich komme mit!'];
+  if (hour < 11) return pick([['Der Napf ist leer.', 'Frühstück?'], ['Guten Morgen!', 'Was gibt es?']], seed);
+  if (hour < 17) return pick([['Mein Magen knurrt.', 'Deiner auch?'], ['Was gibt es', 'zu Mittag?']], seed);
+  return pick([['Was gab es heute', 'Leckeres?'], ['Erzähl mal:', 'Was gab es?']], seed);
+}
+/** Wer den Knopf nur antippt statt zu halten. */
+export const TEASE = [['Zum Öffnen', 'festhalten!'], ['Huch,', 'daneben!'], ['Hast du da', 'ein Leckerli?'], ['Riecht nach', 'Thunfisch!'], ['Zum Öffnen', 'festhalten!'], ['Erst die Pfote,', 'dann das Futter!'], ['Ich war nicht', 'an der Wurst!'], ['Na gut,', 'noch eins!']];
