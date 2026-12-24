@@ -60,5 +60,5 @@ export function helloLine({ eaten, goal, hour, seed }) {
   if (hour < 17) return pick([['Mein Magen knurrt.', 'Deiner auch?'], ['Was gibt es', 'zu Mittag?']], seed);
   return pick([['Was gab es heute', 'Leckeres?'], ['Erzähl mal:', 'Was gab es?']], seed);
 }
-/** Wer den Knopf nur antippt statt zu halten. */
-export const TEASE = [['Zum Öffnen', 'festhalten!'], ['Huch,', 'daneben!'], ['Hast du da', 'ein Leckerli?'], ['Riecht nach', 'Thunfisch!'], ['Zum Öffnen', 'festhalten!'], ['Erst die Pfote,', 'dann das Futter!'], ['Ich war nicht', 'an der Wurst!'], ['Na gut,', 'noch eins!']];
+/** Wer den Knopf zu früh loslässt. */
+export const TEASE = [['Mjam!', 'Länger halten!'], ['Mehr!', 'Mehr! Mehr!'], ['Das war nur', 'die Vorspeise!'], ['Schmeckt nach', 'Thunfisch!'], ['Knopf halten,', 'ich fange!'], ['Ich habe noch', 'nichts gehabt!'], ['Na gut,', 'noch eins!']];

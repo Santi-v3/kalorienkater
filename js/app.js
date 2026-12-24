@@ -145,7 +145,7 @@ greet(() => {
   const date = today(); const goal = dayTarget(date); const { kcal } = eatenOn(date); const left = goal ? goal.kcal - kcal : 0;
   const text = !goal ? '<p class="hello-since">Richte gleich dein Ziel ein, dann füllen wir den Napf.</p>'
     : `<p class="hero-amount">${whole(left > 0 ? left : kcal)}</p><p class="hero-label">${left > 0 ? 'kcal passen heute noch in den Napf' : 'kcal heute gegessen'}</p>${left > 0 && kcal ? `<p class="hero-sub">${whole(kcal)} sind schon drin</p>` : ''}`;
-  return { html: `<div class="hello-bowl">${bowl(goal ? kcal / goal.kcal : 0, 'hallo')}</div>${text}`, line: helloLine({ eaten: kcal, goal: goal?.kcal || 0, hour: new Date().getHours(), seed: seedOf(date) + new Date().getHours() }), sure: state.backend.store.isFresh() };
+  return { bowl: bowl(goal ? kcal / goal.kcal : 0, 'hallo'), html: text, line: helloLine({ eaten: kcal, goal: goal?.kcal || 0, hour: new Date().getHours(), seed: seedOf(date) + new Date().getHours() }), sure: state.backend.store.isFresh() };
 });
 async function start() {
   state.backend = await init({

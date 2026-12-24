@@ -1,12 +1,12 @@
 /* Begrüßung beim Öffnen: Einstein erscheint groß, miaut, setzt sich hin und erzählt, wie es um den Napf steht.
-   Geöffnet wird, indem man den Knopf hält: Dann klatscht er mit der Pfote auf den Finger (clap.js).
+   Geöffnet wird, indem man den Knopf hält: Dann fallen Leckerlis herunter und er frisst sie (feed.js).
    Ton erlauben Browser oft erst nach einem Fingertipp. Dann wartet Einstein kurz darauf. */
 import { $, store } from './util.js';
 import { state } from './state.js';
 import { reset, slideOut } from './swipe.js';
-import { holdToClap, loadClap } from './clap.js';
+import { holdToFeed } from './feed.js';
 import { TEASE } from './einstein.js';
-import { audible, chime, clapSound, meow, prepare, soundOn, speak, unlock } from './sound.js';
+import { audible, chime, crunch, meow, prepare, soundOn, speak, unlock } from './sound.js';
 
 const NAME = 'kk-name';
 const AWAY = 30 * 60000; // so lange muss die App im Hintergrund gewesen sein, um neu zu begrüßen
@@ -46,7 +46,7 @@ async function close() {
   if (leaving) return;
   leaving = true;
   await slideOut(box, 'up');
-  box.hidden = true; reset(box); clap.reset();
+  box.hidden = true; reset(box); feed.reset();
   leaving = false;
 }
 /** Sprechblase: kleine Zeile, darunter groß. */
@@ -62,14 +62,16 @@ function tease() {
   teased += 1;
   if (teased % 3 === 0 && audible()) meowOnce(); else talk(line.join(' ').length, 60);
 }
-const clap = holdToClap(box, $('.hello-go', box), {
+const feed = holdToFeed(box, $('.hello-go', box), {
   hold: () => { talking += 1; mouth(false); },
   early: tease,
-  hit: () => { if (audible()) clapSound(); },
+  bite: () => { if (audible()) crunch(); },
+  mouth,
+  full: () => { say('Mjam!', 'Komm rein!'); box.classList.remove('feeding'); if (audible()) meow(); mouth(true); },
   done: close,
 });
 box.addEventListener('click', async (e) => {
-  if (e.target.closest('.hello-go')) { unlock(); return; } // der Knopf wird gehalten, siehe clap.js
+  if (e.target.closest('.hello-go')) { unlock(); return; } // der Knopf wird gehalten, siehe feed.js
   const cat = e.target.closest('.hello-cat');
   const saying = box.classList.contains('say');
   if (saying && !cat && !box.classList.contains('card')) close();
@@ -81,15 +83,14 @@ box.addEventListener('click', async (e) => {
 /** Anmeldung oder Störung: Dann darf die Begrüßung nicht davor stehen. */
 const blocked = () => !$('#gate').hidden || !$('#rescue').hidden;
 /** Noch keine Daten, z. B. bei sehr langsamem Internet: Der Knopf ist trotzdem da. */
-const LATER = { html: '<p class="hello-since">Ich schnuppere noch am Napf …</p>', line: null, sure: false };
+const LATER = { bowl: '', html: '<p class="hello-since">Ich schnuppere noch am Napf …</p>', line: null, sure: false };
 
-/** @param {() => ({ html: string, line: [string, string], sure: boolean } | null)} content  liefert den Inhalt, sobald die Daten da sind */
+/** @param {() => ({ bowl: string, html: string, line: [string, string], sure: boolean } | null)} content  liefert den Inhalt, sobald die Daten da sind */
 async function perform(content) {
   const name = store.get(NAME);
   const text = name ? `Willkommen, ${name}!` : 'Willkommen!';
   say('Willkommen', name || ''); teased = 0;
   heard = false;
-  loadClap().catch(() => {}); // ohne Netz öffnet der Knopf einfach so
   if (soundOn()) {
     window.speechSynthesis?.getVoices(); // lädt die Stimmen vor
     await Promise.race([prepare(), wait(500)]);
@@ -102,7 +103,7 @@ async function perform(content) {
   }
   await meowOnce();
   await wait(250);
-  box.classList.add('say'); clap.sit(); // Einstein setzt sich nach unten, daneben erscheint die Sprechblase
+  box.classList.add('say'); feed.sit(); // Einstein setzt sich hinter seinen Napf, darüber erscheint die Sprechblase
   if (audible()) { chime(); speak(text); }
   talk(text.length, 500);
   await wait(1300);
@@ -115,11 +116,11 @@ async function perform(content) {
   }
   news ??= LATER;
   const open = () => !leaving && !box.hidden;
-  const tell = () => { $('.hello-news', box).innerHTML = news.html; box.classList.add('card'); };
+  const tell = () => { $('.hello-bowl', box).innerHTML = news.bowl; $('.hello-news', box).innerHTML = news.html; box.classList.add('card'); };
   tell();
   let told = '';
   const comment = () => { // nach dem Willkommen kommt das Futter
-    if (!news.line || !open() || teased || news.line.join() === told || box.matches('.clapping')) return;
+    if (!news.line || !open() || teased || news.line.join() === told || box.matches('.feeding') || $('.hello-go', box).matches('.hit')) return;
     told = news.line.join(); say(...news.line); talk(told.length, 60);
   };
   await wait(1500); comment();

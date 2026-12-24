@@ -39,19 +39,17 @@ export function chime() {
     tone.connect(volume).connect(ctx.destination); tone.start(t); tone.stop(t + 0.75);
   });
 }
-/** Klatschen: ein kurzes Rauschen und darunter ein dumpfer Schlag. */
-export function clapSound() {
-  const t = ctx.currentTime;
-  const noise = ctx.createBuffer(1, ctx.sampleRate * 0.12, ctx.sampleRate);
-  const data = noise.getChannelData(0);
-  for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 4;
-  const source = ctx.createBufferSource(); const filter = ctx.createBiquadFilter(); const volume = ctx.createGain();
-  source.buffer = noise; filter.type = 'bandpass'; filter.frequency.value = 1500; filter.Q.value = 0.7; volume.gain.value = 0.9;
-  source.connect(filter).connect(volume).connect(ctx.destination); source.start(t);
-  const thump = ctx.createOscillator(); const low = ctx.createGain();
-  thump.frequency.setValueAtTime(190, t); thump.frequency.exponentialRampToValueAtTime(70, t + 0.1);
-  low.gain.setValueAtTime(0.5, t); low.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-  thump.connect(low).connect(ctx.destination); thump.start(t); thump.stop(t + 0.15);
+/** Ein Leckerli knuspern: drei kurze, helle Knackser. */
+export function crunch() {
+  [0, 0.045, 0.1].forEach((delay, i) => {
+    const t = ctx.currentTime + delay;
+    const noise = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.04), ctx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let k = 0; k < data.length; k += 1) data[k] = (Math.random() * 2 - 1) * (1 - k / data.length) ** 3;
+    const source = ctx.createBufferSource(); const filter = ctx.createBiquadFilter(); const volume = ctx.createGain();
+    source.buffer = noise; filter.type = 'bandpass'; filter.frequency.value = 2600 - i * 500; filter.Q.value = 0.9; volume.gain.value = 0.5;
+    source.connect(filter).connect(volume).connect(ctx.destination); source.start(t);
+  });
 }
 /** Spricht mit der eingebauten deutschen Stimme des Geräts, falls es eine gibt. */
 export function speak(text) {
