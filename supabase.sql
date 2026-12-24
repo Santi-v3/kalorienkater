@@ -22,3 +22,25 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke all on function public.delete_account() from public, anon;
 grant execute on function public.delete_account() to authenticated;
+
+-- Foto-Erkennung: höchstens 40 Fotos je Konto und Tag. Gezählt wird nur die Anzahl.
+create table public.photo_counts (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  day date not null,
+  n int not null default 1,
+  primary key (user_id, day)
+);
+alter table public.photo_counts enable row level security;
+revoke all on public.photo_counts from anon, authenticated;
+
+create function public.may_scan() returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare used int; me uuid := (select auth.uid());
+begin
+  if me is null then raise exception 'nicht angemeldet' using errcode = '42501'; end if;
+  insert into public.photo_counts as c (user_id, day) values (me, current_date)
+    on conflict (user_id, day) do update set n = c.n + 1 returning n into used;
+  return used <= 40;
+end $$;
+revoke all on function public.may_scan() from public, anon;
+grant execute on function public.may_scan() to authenticated;

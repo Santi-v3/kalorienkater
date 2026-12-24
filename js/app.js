@@ -8,6 +8,7 @@ import { historyView, setHistory } from './history.js';
 import { openData, openInstall, setTheme, settingsView, soundOn } from './settings.js';
 import * as add from './add.js';
 import * as goal from './goal.js';
+import * as snap from './snap.js';
 import { quip, stage } from './einstein.js';
 import { reset, slideOut, swipe } from './swipe.js';
 import { confirmBox, promptBox, refreshSheet, sheetOpen, toast } from './ui.js';
@@ -101,6 +102,7 @@ const actions = {
   'set-meal': add.setMeal, 'add-tab': add.setTab, 'search-online': add.searchOnline, 'pick-food': add.pickFood, 'quick-food': add.quickFood,
   'new-food': () => add.openFood(), 'food-unit': add.foodUnit, 'save-food': add.saveFood, 'fix-food': add.fixFood, star: add.star,
   'set-amount': (el) => add.setAmount(el.dataset.n), 'save-amount': add.saveAmount, 'edit-entry': (el) => add.editEntry(el.dataset.id), 'delete-entry': add.deleteEntry,
+  photo: () => snap.startPhoto(add.photoTarget()), 'photo-ok': snap.photoOk, 'photo-again': snap.photoAgain, 'photo-toggle': snap.togglePart, 'save-photo': snap.savePhoto,
   'meal-menu': (el) => add.mealMenu(el.dataset.meal), 'copy-meal': add.copyMeal, mine: add.openMine, 'mine-menu': (el) => add.mineMenu(el.dataset.id),
   goal: goal.openGoal, 'goal-set': goal.setGoal, 'save-goal': goal.saveGoal,
   weigh: () => goal.openWeigh(), 'weigh-today': () => goal.openWeigh(today()), 'edit-weight': (el) => goal.openWeigh(el.dataset.date), 'save-weight': goal.saveWeight, 'delete-weight': goal.deleteWeight,
@@ -109,7 +111,7 @@ const actions = {
   range: (el) => { setHistory({ range: Number(el.dataset.days), weight: '' }); draw(); }, 'pick-weight': (el) => { setHistory({ weight: el.dataset.date }); draw(); },
   theme: (el) => { setTheme(el.dataset.theme); draw(); }, install: openInstall, data: openData, logout, 'delete-account': deleteAccount,
 };
-const SLOW = new Set(['save-food', 'save-amount', 'save-goal', 'save-weight', 'save-move', 'copy-meal']);
+const SLOW = new Set(['save-food', 'save-amount', 'save-goal', 'save-weight', 'save-move', 'copy-meal', 'save-photo']);
 let working = false; // ein doppelter Tipp soll nichts doppelt eintragen
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');

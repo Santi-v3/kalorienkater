@@ -47,13 +47,14 @@ export function openAdd({ meal = mealNow(), date = state.date, keep = false } = 
     id: 'add', title: date === state.date && dayLabel(date) === 'Heute' ? 'Eintragen' : `Eintragen, ${dayLabel(date)}`, left: 'Fertig',
     body: `<div class="seg-wrap"><div class="seg" role="group" aria-label="Mahlzeit">${MEALS.map((m) => `<button data-act="set-meal" data-meal="${m.id}" class="${m.id === meal ? 'on' : ''}">${{ mittag: 'Mittag', abend: 'Abend' }[m.id] || m.label}</button>`).join('')}</div></div>
       <label class="search">${icon('search')}<input id="foodSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="Essen oder Getränk suchen" aria-label="Essen oder Getränk suchen" value="${esc(now.query)}"></label>
-      <div class="actions"><button class="btn" data-act="scan">${icon('barcode')} Barcode</button><button class="btn" data-act="new-food">${icon('plusCircle')} Eigenes</button></div>
+      <div class="actions"><button class="btn" data-act="scan">${icon('barcode')} Barcode</button><button class="btn" data-act="photo">${icon('camera')} Foto</button><button class="btn" data-act="new-food">${icon('plusCircle')} Eigenes</button></div>
       <div class="chips" id="addTabs" ${now.query ? 'hidden' : ''}>${TABS.map(([id, label]) => `<button class="chip ${id === now.tab ? 'on' : ''}" data-act="add-tab" data-tab="${id}">${label}</button>`).join('')}</div>
       <div class="section" id="results">${results()}</div>`,
   });
 }
 const backToAdd = () => openAdd({ meal: now.meal, date: now.date, keep: true });
 const markOn = (el) => el.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
+export const photoTarget = () => ({ date: now.date, meal: now.meal, back: backToAdd });
 export function setMeal(el) { now.meal = el.dataset.meal; markOn(el); }
 export function setTab(el) { now.tab = el.dataset.tab; markOn(el); showResults(); }
 export async function searchOnline() {

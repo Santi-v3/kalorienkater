@@ -34,6 +34,15 @@ function seed() {
   rows.push(['foods', 'f1', { name: 'Omas Kartoffelsuppe', brand: '', code: '', unit: 'Portion', base: 1, portion: 1, portionName: '', per: { kcal: 320, protein: 9, carbs: 41, fat: 12 }, fav: true }]);
   return rows;
 }
+/** Nachgebaute KI. ?ki=limit (stoerung, kontingent …) meldet Fehler, ?ki=leer erkennt nichts. */
+async function look(image, hint) {
+  await new Promise((r) => { setTimeout(r, 600); });
+  const mode = params.get('ki');
+  if (mode === 'leer' && !hint) return { teile: [] };
+  if (mode && mode !== 'leer') return { error: mode };
+  if (hint) return { teile: [{ name: 'Apfel', menge: 130, einheit: 'g', kcal: 60, eiweiss: 0, kohlenhydrate: 14, fett: 0 }] };
+  return { teile: [{ name: 'Linsencurry <b>', menge: 300, einheit: 'g', kcal: 110, eiweiss: 5, kohlenhydrate: 13, fett: 4 }, { name: 'Reis, gekocht', menge: 180, einheit: 'g', kcal: 999, eiweiss: 1, kohlenhydrate: 1, fett: 1 }, { name: 'Mangolassi', menge: 250, einheit: 'ml', kcal: 75, eiweiss: 2, kohlenhydrate: 12, fett: 2 }] };
+}
 export async function init({ onStatus, onError }) {
   const rows = new Map(seed().map(([c, id, d]) => [`${c}/${id}`, [c, id, d]]));
   const store = createStore({
@@ -41,5 +50,5 @@ export async function init({ onStatus, onError }) {
     cache: { read: async () => null, write: async () => {} }, newId: uid, onStatus, onError,
   });
   document.body.classList.remove('locked');
-  return { store, name: 'Alex', email: 'alex@beispiel.de', signOut: async () => location.reload(), deleteAccount: async () => location.reload() };
+  return { store, name: 'Alex', email: 'alex@beispiel.de', signOut: async () => location.reload(), look, deleteAccount: async () => location.reload() };
 }

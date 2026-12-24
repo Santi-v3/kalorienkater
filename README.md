@@ -17,6 +17,7 @@ Eine kostenlose Web-App im Stil von iOS, mit der man Essen einträgt und sein Ta
 - **Ziel:** Abnehmen, Halten oder Aufbauen. Daraus entstehen Kalorien, Eiweiß, Kohlenhydrate und Fett für den Tag. Das Defizit ist begrenzt, und es gibt eine Untergrenze. Unter 18 und bei niedrigem Gewicht plant die App kein Defizit.
 - **Tagebuch:** Frühstück, Mittag, Abend, Snacks und Bewegung.
 - **Barcode:** Die Kamera liest den Code auf dem Gerät, die Werte kommen von Open Food Facts. Unbekanntes tippt man einmal ab.
+- **Foto:** Eine kostenlose KI (Cloudflare Workers AI) schlägt vor, was auf dem Teller liegt. Eingetragen wird erst nach dem Prüfen.
 - **Schnell eintragen:** eingebaute Grundnahrungsmittel, Produktsuche, Favoriten, zuletzt Gegessenes, eigene Lebensmittel, ganze Mahlzeiten als Gericht.
 - **Verlauf:** Kalorien der Woche und Gewichtskurve.
 - **Ohne Internet:** Einträge werden gemerkt und später nachgereicht.
@@ -29,10 +30,10 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt. GitHub Pages liefert die Dat
 
 | Datei | Aufgabe |
 | --- | --- |
-| `js/nutrition.js`, `foods.js`, `products.js`, `einstein.js`, `store.js` | Rechenlogik, getestet |
+| `js/nutrition.js`, `foods.js`, `products.js`, `photo.js`, `einstein.js`, `store.js` | Rechenlogik, getestet |
 | `js/basics.js` | eingebaute Lebensmittel mit Richtwerten |
 | `js/diary.js`, `history.js`, `settings.js` | Ansichten |
-| `js/add.js`, `goal.js`, `scanner.js` | Fenster zum Eintragen, Ziel, Kamera |
+| `js/add.js`, `goal.js`, `scanner.js`, `snap.js` | Fenster zum Eintragen, Ziel, Barcode, Foto |
 | `js/backend.js`, `gate.js` | Supabase und Anmeldung |
 
 ## Ausprobieren und prüfen
@@ -47,8 +48,9 @@ npx eslint .
 
 1. Supabase-Projekt anlegen, `supabase.sql` im SQL Editor ausführen.
 2. Unter Authentication die Adresse der App als Site URL eintragen.
-3. Projekt-URL und öffentlichen Schlüssel in `config.js` eintragen.
-4. GitHub Pages für den Branch `main` einschalten.
+3. Für die Foto-Erkennung `supabase/functions/essen` in einem Projekt mit den Secrets `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_API_TOKEN` einrichten („Verify JWT“ aus) und die Adresse in `config.js` als `PHOTO_URL` eintragen.
+4. Projekt-URL und öffentlichen Schlüssel in `config.js` eintragen.
+5. GitHub Pages für den Branch `main` einschalten.
 
 ## Quellen
 

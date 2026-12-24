@@ -486,3 +486,11 @@ button.hero:active { background: var(--pressed); }
 @keyframes hop { from { translate: 0 8px; } to { translate: 0 -14px; } }
 @keyframes drop { to { transform: translateY(108vh) rotate(var(--turn)); } }
 @keyframes party { 0% { opacity: 0; } 12%, 82% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Foto vom Essen */
+.sheet .actions:has([data-act=photo]) { grid-template-columns: repeat(3, 1fr); } .sheet .actions:has([data-act=photo]) .btn { flex-direction: column; gap: 4px; padding: 10px 4px; font-size: .88rem; }
+.snap { margin: 0 16px 14px; } .snap img { display: block; width: 100%; max-height: 15rem; object-fit: cover; border-radius: 18px; }
+.part .pick { display: flex; align-items: center; gap: 12px; flex: 1; min-height: 2.6rem; } .part:not(.on) .cell-main, .part:not(.on) .part-amount { opacity: .4; }
+.part.on .check { background: var(--tint); border-color: var(--tint); } .part.on .check svg { opacity: 1; }
+.part-amount { display: flex; align-items: center; gap: 6px; color: var(--label2); } .part-amount .money-in { width: 4.4rem; color: var(--label); }
+.spin.inline { display: inline-block; vertical-align: -3px; margin-right: 6px; }

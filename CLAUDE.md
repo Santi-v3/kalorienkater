@@ -10,6 +10,7 @@ Kalorien-Tagebuch für zwei Personen als Web-App (GitHub Pages + Supabase). Kein
 - Rechenlogik gehört in pure Module und braucht Tests.
 - Einträge tragen ihre Nährwerte in sich (`per`, `base`, `amount`): Spätere Änderungen am Lebensmittel ändern den Verlauf nicht. Datenformat nur erweitern. Neue Sammlungen brauchen `COLLECTIONS` in `store.js`, `state.js` und `docs_col_check` in `supabase.sql`, zuerst in der Datenbank.
 - Werte von Open Food Facts sind von Freiwilligen eingetragen: durch `readProduct()` prüfen, mit `esc()` ausgeben. Die Suche nur auf Knopfdruck (10 je Minute).
+- Foto-Erkennung: Die Funktion `essen` läuft im Supabase-Projekt der **Familienkasse**, weil dort der Cloudflare-Schlüssel liegt; beide Apps teilen sich das Tageskontingent. Wer darf, prüft `may_scan` hier. Fotos und Antworten nie speichern oder protokollieren. Die KI schlägt nur vor: nie ohne Bestätigung eintragen, Werte immer durch `readParts()`. Nur Modelle, die im Gratis-Tarif laufen.
 - Gewicht und Essen sind Gesundheitsdaten: nichts davon in Commits, Protokolle oder an Dienste. Ändert sich, wohin etwas geht, `DATA` in `settings.js` anpassen.
 - Vor jedem Push: `npm test` und `npx eslint .`, `VERSION` in `js/version.js` erhöhen.
 - Ausprobieren: `node tests/app/server.js` (`?neu`, `?voll`, `?drueber`).

@@ -27,6 +27,7 @@ export const openInstall = () => openSheet({ id: 'install', title: 'Als App inst
 const DATA = [
   ['Was du einträgst', 'Essen, Gewicht, Bewegung und deine Angaben zum Ziel liegen in einer Datenbank von Supabase in Frankfurt. In der App siehst nur du sie, auch andere Konten nicht. Wer die App eingerichtet hat, verwaltet die Datenbank und könnte dort hineinsehen.'],
   ['Barcode und Suche', 'Das Kamerabild bleibt auf deinem Gerät. Die Nummer oder dein Suchwort geht an Open Food Facts, ohne deinen Namen. Wie bei jeder Internetseite sieht der Anbieter dabei deine Internetadresse.'],
+  ['Fotos vom Essen', 'Das Foto wird verkleinert und zum Erkennen an Cloudflare geschickt, ohne deinen Namen. Dort schätzt eine KI, was es ist. Die App speichert das Foto nicht. Gezählt wird nur, wie viele Fotos du am Tag schickst.'],
   ['Löschen', '„Konto löschen“ entfernt dein Konto und alle Einträge sofort aus der Datenbank. Das lässt sich nicht rückgängig machen.'],
 ];
 export const openData = () => openSheet({ id: 'data', title: 'Wo meine Daten liegen', left: 'Fertig', body: `${DATA.map(([t, x]) => `<div class="section"><div class="section-head"><h2>${t}</h2></div><div class="list"><div class="cell"><p>${x}</p></div></div></div>`).join('')}<div class="section"><p class="section-foot">Produktdaten: <a class="link" href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, freie Datenbank unter ODbL-Lizenz. Grundnahrungsmittel: gerundete Richtwerte.</p></div>` });

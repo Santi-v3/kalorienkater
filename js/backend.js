@@ -87,6 +87,12 @@ export async function init({ onStatus, onError }) {
   };
   return {
     store, name, email: user.email, signOut: leave,
+    /** Fragt die KI, was auf dem Foto zu essen ist. @returns {Promise<{ teile?: object[], error?: string }>} */
+    async look(image, hint) {
+      const { data } = await sb.auth.getSession();
+      const res = await fetch(CONFIG.PHOTO_URL, { method: 'POST', headers: { Authorization: `Bearer ${data.session?.access_token || ''}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ image, hint }), signal: AbortSignal.timeout?.(60000) });
+      return res.json();
+    },
     async deleteAccount() { await run(sb.rpc('delete_account')); await leave(); },
   };
 }
