@@ -2,7 +2,7 @@
    Alles liegt in der Tabelle `docs` (supabase.sql); die Datenbank gibt jedem Konto nur die eigenen Zeilen. */
 import { store as local, uid as newUid } from './util.js';
 import { createStore, isOffline, withTimeout } from './store.js';
-import { hideGate, loginFlow, newPasswordFlow, noticeScreen, retryScreen, run, setupScreen } from './gate.js';
+import { hideGate, loginFlow, newPasswordFlow, noticeScreen, readReset, resetLink, retryScreen, run, setupScreen } from './gate.js';
 
 const CONFIG = window.KK_CONFIG || {};
 const LAST = 'kk-last'; // wer hier zuletzt angemeldet war: damit startet die App auch ohne Internet
@@ -49,6 +49,7 @@ export async function init({ onStatus, onError }) {
   let recovery = /type=recovery/.test(location.hash); // vor createClient lesen, danach ist die Adresse aufgeräumt
   const expired = /error_code=otp_expired/.test(location.hash);
   sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  addEventListener('hashchange', () => { if (readReset(location.hash)) location.reload(); }); // Link angetippt, während die Seite schon offen ist
   let started = false; let leaving = false;
   sb.auth.onAuthStateChange((event) => {
     if (event === 'PASSWORD_RECOVERY') recovery = true;
@@ -58,7 +59,9 @@ export async function init({ onStatus, onError }) {
   const last = JSON.parse(local.get(LAST) || 'null');
   let session = null; let failure = null;
   try { const { data, error } = await withTimeout(sb.auth.getSession()); session = data.session; failure = error; } catch (e) { failure = e; }
-  if (recovery && session) await newPasswordFlow(sb);
+  const reset = readReset(location.hash);
+  if (reset && await newPasswordFlow(sb, reset)) ({ data: { session } } = await sb.auth.getSession()); // jetzt mit diesem Konto angemeldet
+  else if (recovery && session) await newPasswordFlow(sb);
   else if (expired) await noticeScreen('Link abgelaufen', 'Dieser Link gilt nicht mehr. Bitte lass dir einen neuen schicken.');
   if (/access_token|type=signup|error_code/.test(location.hash)) history.replaceState(null, '', location.pathname);
 
@@ -92,6 +95,22 @@ export async function init({ onStatus, onError }) {
       const { data } = await sb.auth.getSession();
       const res = await fetch(CONFIG.PHOTO_URL, { method: 'POST', headers: { Authorization: `Bearer ${data.session?.access_token || ''}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ image, hint }), signal: AbortSignal.timeout?.(60000) });
       return res.json();
+    },
+    admin: {
+      check: () => run(sb.rpc('is_admin')),
+      stats: () => run(sb.rpc('admin_stats')),
+      /** Link für jemanden, der sein Passwort vergessen hat. '' wenn es das Konto nicht mehr gibt. */
+      async resetLink(email) {
+        const { data } = await sb.auth.getSession();
+        const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/reset-link`, { method: 'POST', headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: `Bearer ${data.session?.access_token || ''}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }), signal: AbortSignal.timeout?.(20000) });
+        if (!res.ok) throw new Error(`reset-link: ${res.status}`);
+        const { token } = await res.json();
+        return token ? resetLink(token) : '';
+      },
+      async signupOpen() {
+        const res = await fetch(`${CONFIG.SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: CONFIG.SUPABASE_ANON_KEY } });
+        return !(await res.json()).disable_signup;
+      },
     },
     async deleteAccount() { await run(sb.rpc('delete_account')); await leave(); },
   };

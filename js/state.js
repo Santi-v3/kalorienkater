@@ -4,7 +4,7 @@ import { isOffline } from './store.js';
 import { sum, target, weightOn } from './nutrition.js';
 import { toast } from './ui.js';
 
-export const state = { backend: null, view: 'tagebuch', date: today(), loaded: new Set(), profile: null, entries: [], foods: [], weights: [], moves: [], said: null };
+export const state = { backend: null, view: 'tagebuch', date: today(), loaded: new Set(), profile: null, entries: [], foods: [], weights: [], moves: [], said: null, isAdmin: false };
 
 const listeners = [];
 export const onChange = (fn) => listeners.push(fn);

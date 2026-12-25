@@ -21,6 +21,7 @@ Eine kostenlose Web-App im Stil von iOS, mit der man Essen einträgt und sein Ta
 - **Schnell eintragen:** eingebaute Grundnahrungsmittel, Produktsuche, Favoriten, zuletzt Gegessenes, eigene Lebensmittel, ganze Mahlzeiten als Gericht.
 - **Begrüßung:** Einstein miaut und zeigt den Napf von heute. Hält man den Knopf, fallen Leckerlis herunter und er fängt sie mit dem Maul. In den Einstellungen abschaltbar.
 - **Verlauf:** Kalorien der Woche und Gewichtskurve.
+- **Admin-Bereich:** Konten, Speicher und Links für vergessene Passwörter. Essen und Gewicht anderer zeigt er nicht.
 - **Ohne Internet:** Einträge werden gemerkt und später nachgereicht.
 
 Alle Werte sind Schätzungen und kein ärztlicher Rat.
@@ -36,6 +37,7 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt. GitHub Pages liefert die Dat
 | `js/diary.js`, `history.js`, `settings.js` | Ansichten |
 | `js/add.js`, `goal.js`, `scanner.js`, `snap.js` | Fenster zum Eintragen, Ziel, Barcode, Foto |
 | `js/greeting.js`, `feed.js`, `sound.js` | Begrüßung, Leckerlis, Töne |
+| `js/admin.js`, `limits.js` | Admin-Bereich |
 | `js/backend.js`, `gate.js` | Supabase und Anmeldung |
 
 ## Ausprobieren und prüfen
@@ -51,8 +53,9 @@ npx eslint .
 1. Supabase-Projekt anlegen, `supabase.sql` im SQL Editor ausführen.
 2. Unter Authentication die Adresse der App als Site URL eintragen.
 3. Für die Foto-Erkennung `supabase/functions/essen` in einem Projekt mit den Secrets `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_API_TOKEN` einrichten („Verify JWT“ aus) und die Adresse in `config.js` als `PHOTO_URL` eintragen.
-4. Projekt-URL und öffentlichen Schlüssel in `config.js` eintragen.
-5. GitHub Pages für den Branch `main` einschalten.
+4. Für Passwort-Links die Funktion `supabase/functions/reset-link` einrichten („Verify JWT“ aus) und sich in `supabase.sql` beschrieben als Admin eintragen.
+5. Projekt-URL und öffentlichen Schlüssel in `config.js` eintragen.
+6. GitHub Pages für den Branch `main` einschalten.
 
 ## Quellen
 

@@ -1,6 +1,7 @@
 /**
  * Ersatz für js/backend.js, nur zum Ausprobieren und Testen (siehe server.js): dieselbe
  * Schnittstelle mit erfundenen Daten, rein im Browser. Nichts wird gespeichert.
+ * ?admin: mit Admin-Bereich.
  * ?neu: frisches Konto ohne Ziel. ?voll und ?drueber: heute ist das Ziel erreicht oder überschritten.
  */
 import { addDays, today, uid } from './util.js';
@@ -43,6 +44,13 @@ async function look(image, hint) {
   if (hint) return { teile: [{ name: 'Apfel', menge: 130, einheit: 'g', kcal: 60, eiweiss: 0, kohlenhydrate: 14, fett: 0 }] };
   return { teile: [{ name: 'Linsencurry <b>', menge: 300, einheit: 'g', kcal: 110, eiweiss: 5, kohlenhydrate: 13, fett: 4 }, { name: 'Reis, gekocht', menge: 180, einheit: 'g', kcal: 999, eiweiss: 1, kohlenhydrate: 1, fett: 1 }, { name: 'Mangolassi', menge: 250, einheit: 'ml', kcal: 75, eiweiss: 2, kohlenhydrate: 12, fett: 2 }] };
 }
+const ago = (days) => new Date(Date.now() - days * 864e5).toISOString();
+const admin = {
+  check: async () => params.has('admin'),
+  stats: async () => ({ dbBytes: 31e6, photosToday: 7, entries: 260, accounts: [{ email: 'alex@beispiel.de', name: 'Alex', joined: ago(30), seen: ago(0) }, { email: 'kim@beispiel.de', name: 'Kim <b>', joined: ago(9), seen: ago(1) }, { email: 'ohne-namen-aber-mit-langer-adresse@beispiel.de', name: '', joined: ago(3), seen: null }] }),
+  resetLink: async (email) => (email.startsWith('kim') ? `${location.origin}/#passwort=beispiel-schluessel` : ''),
+  signupOpen: async () => true,
+};
 export async function init({ onStatus, onError }) {
   const rows = new Map(seed().map(([c, id, d]) => [`${c}/${id}`, [c, id, d]]));
   const store = createStore({
@@ -50,5 +58,5 @@ export async function init({ onStatus, onError }) {
     cache: { read: async () => null, write: async () => {} }, newId: uid, onStatus, onError,
   });
   document.body.classList.remove('locked');
-  return { store, name: 'Alex', email: 'alex@beispiel.de', signOut: async () => location.reload(), look, deleteAccount: async () => location.reload() };
+  return { store, name: 'Alex', email: 'alex@beispiel.de', signOut: async () => location.reload(), look, admin, deleteAccount: async () => location.reload() };
 }

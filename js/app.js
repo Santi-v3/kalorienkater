@@ -9,6 +9,7 @@ import { openData, openInstall, setTheme, settingsView } from './settings.js';
 import * as add from './add.js';
 import * as goal from './goal.js';
 import * as snap from './snap.js';
+import { openAdmin, refreshAdmin, resetPassword } from './admin.js';
 import { bowl } from './bowl.js';
 import { helloLine, quip, seedOf, stage } from './einstein.js';
 import { greet, rememberName } from './greeting.js';
@@ -112,7 +113,7 @@ const actions = {
   'add-move': goal.openMove, 'set-sport': goal.setSport, 'save-move': goal.saveMove, 'remove-move': (el) => goal.removeMove(el.dataset.id),
   week: (el) => { setHistory({ end: el.dataset.end, pick: '' }); draw(); }, bar: (el) => { setHistory({ pick: el.dataset.date }); draw(); },
   range: (el) => { setHistory({ range: Number(el.dataset.days), weight: '' }); draw(); }, 'pick-weight': (el) => { setHistory({ weight: el.dataset.date }); draw(); },
-  theme: (el) => { setTheme(el.dataset.theme); draw(); }, install: openInstall, data: openData, logout, 'delete-account': deleteAccount,
+  theme: (el) => { setTheme(el.dataset.theme); draw(); }, install: openInstall, data: openData, admin: openAdmin, 'admin-refresh': refreshAdmin, 'admin-reset': (el) => resetPassword(el.dataset.i), logout, 'delete-account': deleteAccount,
 };
 const SLOW = new Set(['save-food', 'save-amount', 'save-goal', 'save-weight', 'save-move', 'copy-meal', 'save-photo']);
 let working = false; // ein doppelter Tipp soll nichts doppelt eintragen
@@ -153,6 +154,7 @@ async function start() {
     onError: (e) => toast(errorText(e)),
   });
   rememberName(state.backend.name);
+  state.backend.admin.check().then((yes) => { state.isAdmin = yes === true; changed(); }, () => {}); // offline: kein Admin-Bereich
   for (const col of COLLECTIONS) {
     state.backend.store.collection(col).onSnapshot((snap) => {
       const docs = snap.docs.map((d) => ({ ...d.data(), id: d.id }));

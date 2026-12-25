@@ -44,3 +44,32 @@ begin
 end $$;
 revoke all on function public.may_scan() from public, anon;
 grant execute on function public.may_scan() to authenticated;
+
+-- Admin-Bereich: Konten und Zahlen, nie Essen oder Gewicht. Admin wird man nur hier, einmalig:
+--   insert into public.admins select id from auth.users where email = 'DEINE ADRESSE';
+create table public.admins (user_id uuid primary key references auth.users (id) on delete cascade);
+alter table public.admins enable row level security;
+revoke all on public.admins from anon, authenticated;
+grant select on public.admins to service_role; -- für die Funktion reset-link
+
+create function public.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.admins where user_id = (select auth.uid()));
+$$;
+create function public.admin_stats() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'nur für den Admin' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'dbBytes', (select sum(pg_catalog.pg_database_size(oid)) from pg_catalog.pg_database),
+    'photosToday', (select coalesce(sum(n), 0) from public.photo_counts where day = current_date),
+    'entries', (select count(*) from public.docs where col = 'entries'),
+    'accounts', (select coalesce(jsonb_agg(a order by a.seen desc nulls last), '[]') from (
+      select u.email, left(coalesce(u.raw_user_meta_data ->> 'name', ''), 40) as name, u.created_at as joined,
+        greatest(u.last_sign_in_at, (select max(greatest(s.created_at, s.updated_at, s.refreshed_at at time zone 'utc')) from auth.sessions s where s.user_id = u.id)) as seen
+      from auth.users u) a));
+end $$;
+revoke all on function public.is_admin() from public, anon;
+revoke all on function public.admin_stats() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.admin_stats() to authenticated;

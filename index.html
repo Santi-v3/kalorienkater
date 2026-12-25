@@ -91,7 +91,7 @@
     try {
       const off = localStorage.getItem('kk-hallo') === 'aus';
       const reloaded = Math.abs(Date.now() - Number(sessionStorage.getItem('kk-weiter') || 0)) < 10000;
-      if (!off && !reloaded && !/access_token|type=|error=/.test(location.hash)) document.getElementById('hello').hidden = false;
+      if (!off && !reloaded && !/access_token|type=|error=|passwort=/.test(location.hash)) document.getElementById('hello').hidden = false;
       // Startet die App nicht, darf die Begrüßung den Rettungsschirm nicht verdecken
       setTimeout(() => { if (!window.kkAlive) document.getElementById('hello').hidden = true; }, 9000);
     } catch { /* kein Speicher: keine Begrüßung */ }

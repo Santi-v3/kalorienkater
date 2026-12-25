@@ -83,12 +83,7 @@ const FORMS = {
       ${submit('Konto erstellen')}
     </form>
     <div class="gate-links"><button data-g="login">Ich habe schon ein Konto</button></div>`,
-  forgot: () => `<p class="lead">Wir schicken dir einen Link zum Zurücksetzen.</p>
-    <form class="section">
-      <div class="list">${EMAIL}</div>
-      <p class="section-foot">Kommt keine E-Mail an? Dann frag die Person, die den Kalorienkater eingerichtet hat.</p>
-      ${submit('Link senden')}
-    </form>
+  forgot: () => `<div class="section center"><h2>Passwort vergessen?</h2><p class="lead">Schreib der Person, die dir den Kalorienkater gezeigt hat. Sie kann dir einen Link für ein neues Passwort schicken.</p></div>
     <div class="gate-links"><button data-g="login">Zurück zur Anmeldung</button></div>`,
 };
 
@@ -109,9 +104,6 @@ export function loginFlow(sb) {
           draw('login');
           $('#gEmail', gate).value = email;
           message('Fast geschafft: Bitte die E-Mail bestätigen und dann hier anmelden.', true);
-        } else {
-          await run(sb.auth.resetPasswordForEmail(email, { redirectTo: home }));
-          message('Falls es das Konto gibt, ist die E-Mail unterwegs.', true);
         }
       });
     };
@@ -119,15 +111,27 @@ export function loginFlow(sb) {
   });
 }
 
-/** Neues Passwort wählen, nach dem Link aus der E-Mail. */
-export function newPasswordFlow(sb) {
+/** Link zum Zurücksetzen, den der Admin verschickt. Der Schlüssel steht hinter dem #, so landet er in keinem Protokoll. */
+export const resetLink = (token) => `${location.origin}${location.pathname}#passwort=${token}`;
+export const readReset = (hash) => /passwort=([\w-]{8,})/.exec(hash)?.[1] || '';
+
+/**
+ * Neues Passwort wählen, nach einem Link zum Zurücksetzen.
+ * @param {string} [token]  aus resetLink(); wird erst beim Speichern eingelöst, damit eine Link-Vorschau ihn nicht verbraucht
+ * @returns {Promise<boolean>}  false, wenn man lieber ohne neues Passwort weitermacht
+ */
+export function newPasswordFlow(sb, token = '') {
   return new Promise((resolve) => {
     showGate(`<p class="lead">Wähle ein neues Passwort. Damit meldest du dich ab jetzt überall an.</p>
-      <form class="section"><div class="list">${field('Passwort', 'type="password" id="gPw" autocomplete="new-password" minlength="8" placeholder="mind. 8 Zeichen" required')}</div>${submit('Speichern')}</form>`);
+      <form class="section"><div class="list">${field('Passwort', 'type="password" id="gPw" autocomplete="new-password" minlength="8" placeholder="mind. 8 Zeichen" required')}</div>${submit('Speichern')}</form>
+      <div class="gate-links"><button data-skip>Abbrechen</button></div>`);
+    let open = Boolean(token);
+    const done = (saved) => { history.replaceState(null, '', location.pathname); resolve(saved); };
+    gate.onclick = (e) => { if (e.target.closest('[data-skip]')) done(false); };
     onSubmit(async () => {
+      if (open) { await run(sb.auth.verifyOtp({ token_hash: token, type: 'recovery' })); open = false; } // gilt nur einmal
       await run(sb.auth.updateUser({ password: $('#gPw', gate).value }));
-      history.replaceState(null, '', location.pathname);
-      resolve();
+      done(true);
     });
   });
 }

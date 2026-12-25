@@ -174,3 +174,11 @@ export function toast(message, { undo, after } = {}) {
 }
 
 export const emptyState = (iconName, title, text) => `<div class="empty">${icon(iconName)}<b>${esc(title)}</b>${esc(text)}</div>`;
+
+/** Teilen-Menü des Geräts; gibt es keins, wird der Text kopiert. */
+export async function share(data, fallbackText, doneMsg) {
+  if (navigator.share && (!data.files || navigator.canShare?.(data))) {
+    try { await navigator.share(data); return; } catch (e) { if (e?.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(fallbackText); toast(doneMsg); } catch { toast('Teilen ist hier nicht möglich.'); }
+}
