@@ -21,7 +21,8 @@ Eine kostenlose Web-App im Stil von iOS, mit der man Essen einträgt und sein Ta
 - **Schnell eintragen:** eingebaute Grundnahrungsmittel, Produktsuche, Favoriten, zuletzt Gegessenes, eigene Lebensmittel, ganze Mahlzeiten als Gericht.
 - **Begrüßung:** Einstein miaut und zeigt den Napf von heute. Hält man den Knopf, fallen Leckerlis herunter und er fängt sie mit dem Maul. In den Einstellungen abschaltbar.
 - **Verlauf:** Kalorien der Woche und Gewichtskurve.
-- **Admin-Bereich:** Konten, Speicher und Links für vergessene Passwörter. Essen und Gewicht anderer zeigt er nicht.
+- **Melden:** Probleme, Wünsche und Fragen direkt aus der App, mit Antwort.
+- **Admin-Bereich:** Meldungen, Konten, Speicher und Links für vergessene Passwörter. Essen und Gewicht anderer zeigt er nicht.
 - **Ohne Internet:** Einträge werden gemerkt und später nachgereicht.
 
 Alle Werte sind Schätzungen und kein ärztlicher Rat.
@@ -37,7 +38,7 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt. GitHub Pages liefert die Dat
 | `js/diary.js`, `history.js`, `settings.js` | Ansichten |
 | `js/add.js`, `goal.js`, `scanner.js`, `snap.js` | Fenster zum Eintragen, Ziel, Barcode, Foto |
 | `js/greeting.js`, `feed.js`, `sound.js` | Begrüßung, Leckerlis, Töne |
-| `js/admin.js`, `limits.js` | Admin-Bereich |
+| `js/admin.js`, `report.js`, `limits.js` | Admin-Bereich, Meldungen |
 | `js/backend.js`, `gate.js` | Supabase und Anmeldung |
 
 ## Ausprobieren und prüfen

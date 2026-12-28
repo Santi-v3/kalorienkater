@@ -96,9 +96,15 @@ export async function init({ onStatus, onError }) {
       const res = await fetch(CONFIG.PHOTO_URL, { method: 'POST', headers: { Authorization: `Bearer ${data.session?.access_token || ''}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ image, hint }), signal: AbortSignal.timeout?.(60000) });
       return res.json();
     },
+    feedback: {
+      send: ({ kind, message, details }) => run(sb.from('feedback').insert({ kind, message, details })),
+      list: () => run(sb.from('feedback').select('id,kind,message,status,answer,created_at,updated_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50)),
+    },
     admin: {
       check: () => run(sb.rpc('is_admin')),
       stats: () => run(sb.rpc('admin_stats')),
+      reports: () => run(sb.rpc('admin_feedback')),
+      answer: (id, status, text) => run(sb.rpc('admin_answer', { p_id: id, p_status: status, p_answer: text })),
       /** Link für jemanden, der sein Passwort vergessen hat. '' wenn es das Konto nicht mehr gibt. */
       async resetLink(email) {
         const { data } = await sb.auth.getSession();

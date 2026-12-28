@@ -45,7 +45,14 @@ async function look(image, hint) {
   return { teile: [{ name: 'Linsencurry <b>', menge: 300, einheit: 'g', kcal: 110, eiweiss: 5, kohlenhydrate: 13, fett: 4 }, { name: 'Reis, gekocht', menge: 180, einheit: 'g', kcal: 999, eiweiss: 1, kohlenhydrate: 1, fett: 1 }, { name: 'Mangolassi', menge: 250, einheit: 'ml', kcal: 75, eiweiss: 2, kohlenhydrate: 12, fett: 2 }] };
 }
 const ago = (days) => new Date(Date.now() - days * 864e5).toISOString();
+const reports = [{ id: 'r1', kind: 'idea', name: 'Kim <b>', message: 'Können wir <i>Rezepte</i> teilen?', details: { version: '1.4.0', device: 'iphone' }, status: 'open', answer: '', created_at: ago(1), updated_at: ago(1) }];
+const feedback = {
+  send: async (r) => { if (params.get('melden') === 'fehler') throw new Error('Failed to fetch'); const now = ago(0); reports.unshift({ ...r, id: uid(), name: 'Alex', status: 'open', answer: '', created_at: now, updated_at: now }); },
+  list: async () => reports.filter((r) => r.name === 'Alex').concat(params.has('antwort') ? [{ id: 'a1', kind: 'bug', message: 'Napf zu klein', status: 'done', answer: 'Ist jetzt größer.', created_at: ago(2), updated_at: ago(1) }] : []),
+};
 const admin = {
+  reports: async () => reports.map((r) => ({ ...r })),
+  answer: async (id, status, answer) => { Object.assign(reports.find((r) => r.id === id), { status, answer, updated_at: new Date().toISOString() }); },
   check: async () => params.has('admin'),
   stats: async () => ({ dbBytes: 31e6, photosToday: 7, entries: 260, accounts: [{ email: 'alex@beispiel.de', name: 'Alex', joined: ago(30), seen: ago(0) }, { email: 'kim@beispiel.de', name: 'Kim <b>', joined: ago(9), seen: ago(1) }, { email: 'ohne-namen-aber-mit-langer-adresse@beispiel.de', name: '', joined: ago(3), seen: null }] }),
   resetLink: async (email) => (email.startsWith('kim') ? `${location.origin}/#passwort=beispiel-schluessel` : ''),
@@ -58,5 +65,5 @@ export async function init({ onStatus, onError }) {
     cache: { read: async () => null, write: async () => {} }, newId: uid, onStatus, onError,
   });
   document.body.classList.remove('locked');
-  return { store, name: 'Alex', email: 'alex@beispiel.de', signOut: async () => location.reload(), look, admin, deleteAccount: async () => location.reload() };
+  return { store, name: 'Alex', email: 'alex@beispiel.de', signOut: async () => location.reload(), look, admin, feedback, deleteAccount: async () => location.reload() };
 }

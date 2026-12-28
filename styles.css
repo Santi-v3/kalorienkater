@@ -553,3 +553,8 @@ button.hero:active { background: var(--pressed); }
 .ad-state { display: inline-flex; align-items: center; gap: 7px; }
 .ad-state::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--label3); }
 .ad-state.good::before { background: #34c759; } .ad-state.soon::before { background: #ff9500; } .ad-state.now::before { background: var(--neg); }
+
+/* ---------- Meldungen ---------- */
+.badge { flex: none; font-size: .8rem; font-weight: 600; background: var(--fill); color: var(--label2); border-radius: 7px; padding: 3px 9px; white-space: nowrap; } .badge.tint { background: var(--tint-soft); color: var(--tint); }
+.answer { display: block; font-size: .92rem; background: var(--fill); border-radius: 10px; padding: 8px 12px; margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-cat { display: flex; align-items: center; gap: 16px; margin: 0 16px 18px; } .report-cat img { width: 5.4rem; height: 5.4rem; flex: none; } .report-cat .speech { margin: 0; } .report-cat .speech::after { left: -7px; bottom: 50%; border: 8px solid transparent; border-left: 0; border-right-color: var(--tint-soft); transform: translateY(50%); }

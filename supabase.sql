@@ -73,3 +73,50 @@ revoke all on function public.is_admin() from public, anon;
 revoke all on function public.admin_stats() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.admin_stats() to authenticated;
+
+-- Problem oder Wunsch melden: Jede Person sieht nur die eigenen Meldungen, der Admin alle
+create table public.feedback (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('bug', 'idea', 'question')),
+  message text not null check (char_length(message) between 5 and 2000),
+  details jsonb not null default '{}' check (jsonb_typeof(details) = 'object' and pg_column_size(details) < 2000),
+  status text not null default 'open' check (status in ('open', 'working', 'done', 'declined')),
+  answer text not null default '' check (char_length(answer) <= 2000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index feedback_user_idx on public.feedback (user_id, created_at);
+alter table public.feedback enable row level security;
+revoke all on public.feedback from anon, authenticated;
+grant select on public.feedback to authenticated;
+grant insert (kind, message, details) on public.feedback to authenticated;
+
+create function public.may_report() returns boolean -- höchstens 20 Meldungen am Tag
+language sql stable security definer set search_path = '' as $$
+  select count(*) < 20 from public.feedback where user_id = (select auth.uid()) and created_at > now() - interval '1 day';
+$$;
+create policy "Eigene Meldungen lesen" on public.feedback for select to authenticated using (user_id = (select auth.uid()));
+create policy "Eigene Meldungen schreiben" on public.feedback for insert to authenticated with check (user_id = (select auth.uid()) and (select public.may_report()));
+
+create function public.admin_feedback() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'nur für den Admin' using errcode = '42501'; end if;
+  return (select coalesce(jsonb_agg(x), '[]') from (
+    select f.id, f.kind, f.message, f.details, f.status, f.answer, f.created_at, left(coalesce(u.raw_user_meta_data ->> 'name', ''), 40) as name
+    from public.feedback f join auth.users u on u.id = f.user_id
+    order by f.status in ('open', 'working') desc, f.created_at desc limit 100) x);
+end $$;
+create function public.admin_answer(p_id uuid, p_status text, p_answer text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'nur für den Admin' using errcode = '42501'; end if;
+  update public.feedback set status = p_status, answer = left(coalesce(p_answer, ''), 2000), updated_at = now() where id = p_id;
+end $$;
+revoke all on function public.may_report() from public, anon;
+revoke all on function public.admin_feedback() from public, anon;
+revoke all on function public.admin_answer(uuid, text, text) from public, anon;
+grant execute on function public.may_report() to authenticated;
+grant execute on function public.admin_feedback() to authenticated;
+grant execute on function public.admin_answer(uuid, text, text) to authenticated;
