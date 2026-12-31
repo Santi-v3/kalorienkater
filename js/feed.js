@@ -101,6 +101,9 @@ export function holdToFeed(box, button, { hold, early, bite, mouth, full, done }
   button.addEventListener('pointerup', release);
   button.addEventListener('pointercancel', release);
   button.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Sonst hält das iPhone zwei schnelle Tipps für „Text markieren“. Der Finger wird trotzdem erkannt (pointerdown).
+  button.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  box.addEventListener('selectstart', (e) => e.preventDefault());
   // Tastatur und Vorlesefunktion lösen nur einen Klick aus
   button.addEventListener('click', (e) => { if (!finished && e.detail === 0 && !button.classList.contains('held')) begin(); });
   window.addEventListener('resize', () => { if (!box.hidden && box.classList.contains('say')) sit(); });

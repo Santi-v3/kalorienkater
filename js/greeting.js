@@ -70,8 +70,9 @@ const feed = holdToFeed(box, $('.hello-go', box), {
   full: () => { say('Mjam!', 'Komm rein!'); box.classList.remove('feeding'); if (audible()) meow(); mouth(true); },
   done: close,
 });
+for (const type of ['pointerup', 'touchend']) $('.hello-go', box).addEventListener(type, () => { unlock(); }); // Loslassen gibt den Ton frei
 box.addEventListener('click', async (e) => {
-  if (e.target.closest('.hello-go')) { unlock(); return; } // der Knopf wird gehalten, siehe feed.js
+  if (e.target.closest('.hello-go')) return; // der Knopf wird gehalten, siehe feed.js
   const cat = e.target.closest('.hello-cat');
   const saying = box.classList.contains('say');
   if (saying && !cat && !box.classList.contains('card')) close();
